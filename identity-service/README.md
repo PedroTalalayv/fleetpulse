@@ -90,3 +90,20 @@ Resposta esperada:
 ```json
 {"groups":["liveness","readiness"],"status":"UP"}
 ```
+
+## Arquitetura
+
+O código segue a Clean Architecture, em quatro camadas sob `com.fleetpulse.identity`. As dependências apontam sempre para dentro, em direção ao domínio.
+
+| Pacote | Responsabilidade | Pode depender de |
+|---|---|---|
+| `domain` | Entidades, regras e exceções de negócio | Só do Java |
+| `application` | Casos de uso e ports (interfaces) de entrada e de saída | `domain` |
+| `infrastructure` | Persistência (JPA), segurança e configuração dos beans; implementa os ports de saída | `application`, `domain` e frameworks |
+| `interfaces` | Controllers, requests e responses REST; chama os ports de entrada | `application`, `domain` e frameworks web |
+
+As camadas `domain` e `application` não usam Spring. Os casos de uso são registrados como beans por classes `@Configuration` em `infrastructure`.
+
+Cada pacote tem um `package-info.java` com as suas regras. Os subpacotes (por exemplo, `application.port.output`) são criados junto com a primeira classe que precisar deles.
+
+As regras de dependência são verificadas pelo teste `ArchitectureTest` (ArchUnit), executado em todo `mvn verify`.
