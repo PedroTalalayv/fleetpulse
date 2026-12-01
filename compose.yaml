@@ -18,6 +18,30 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
+
+  identity-service:
+    build: ./identity-service
+    environment:
+      # Dentro da rede do Compose, o banco é acessado pelo nome do serviço (postgres),
+      # não por localhost, que dentro do container é o próprio container.
+      IDENTITY_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?defina POSTGRES_DB no .env}
+      IDENTITY_DB_USERNAME: identity_service
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?defina IDENTITY_DB_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      # Garante só a ordem de inicialização: a aplicação sobe depois que o banco
+      # responde ao pg_isready. Não mantém o banco disponível depois disso.
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
 
 volumes:
   postgres-data:

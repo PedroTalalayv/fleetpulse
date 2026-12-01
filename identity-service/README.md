@@ -91,6 +91,34 @@ Resposta esperada:
 {"groups":["liveness","readiness"],"status":"UP"}
 ```
 
+## Executar com Docker
+
+Também é possível executar o serviço em container, junto com o PostgreSQL. Nesse modo, só o `.env` da raiz é usado; o `identity-service/.env` serve apenas para a execução local.
+
+Na raiz do repositório:
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Aguarde os dois serviços ficarem `healthy`. A aplicação responde em `http://localhost:8080/actuator/health`.
+
+Dentro do container, a aplicação acessa o banco por `postgres:5432`, o nome do serviço na rede do Compose, e não por `localhost`.
+
+Comandos úteis:
+
+```bash
+docker compose logs -f identity-service   # logs da aplicação
+docker compose logs -f postgres           # logs do banco
+docker compose stop                       # para os containers (continuam parados)
+docker compose down                       # remove os containers; os dados ficam no volume
+```
+
+Os dois serviços usam `restart: unless-stopped`: voltam sozinhos se caírem ou quando o Docker reinicia, a menos que tenham sido parados com `stop` ou removidos com `down`.
+
+> **Atenção:** a aplicação em container e a execução local (`./mvnw spring-boot:run`) usam a mesma porta 8080. Pare uma antes de iniciar a outra.
+
 ## Arquitetura
 
 O código segue a Clean Architecture, em quatro camadas sob `com.fleetpulse.identity`. As dependências apontam sempre para dentro, em direção ao domínio.

@@ -1,0 +1,23 @@
+# Somente pom.xml e src/ são necessários para o build da imagem.
+
+# Credenciais locais: nunca enviar ao Docker.
+.env
+
+# Saída de build local e arquivos de IDE/sistema.
+target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Maven Wrapper: a imagem de build já traz o Maven.
+.mvn/
+mvnw
+mvnw.cmd
+
+# Documentação e arquivos de Docker.
+*.md
+.env.example
+Dockerfile
+.dockerignore
